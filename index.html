@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenSpec SDD 規格驅動 AI 全棧開發指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-2: #0c1630;
+      --panel: rgba(10, 20, 39, 0.72);
+      --panel-strong: rgba(12, 23, 43, 0.92);
+      --line: rgba(180, 209, 255, 0.14);
+      --text: #edf4ff;
+      --muted: #a8bddb;
+      --cyan: #48d9ff;
+      --cyan-2: #77f0d9;
+      --orange: #ff8d5c;
+      --yellow: #ffd166;
+      --green: #63de9b;
+      --red: #ff6b7a;
+      --shadow: 0 22px 70px rgba(0, 0, 0, 0.38);
+    }
+
+    html, body {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(72, 217, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(255, 141, 92, 0.14), transparent 25%),
+        radial-gradient(circle at 50% 100%, rgba(99, 222, 155, 0.10), transparent 32%),
+        linear-gradient(135deg, var(--bg), var(--bg-2) 60%, #0a1324);
+      color: var(--text);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    .reveal {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .reveal .slides {
+      text-align: left;
+    }
+
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4, .reveal p, .reveal ul {
+      margin: 0;
+    }
+
+    .reveal h1 {
+      font-size: clamp(2.4rem, 5vw, 4.4rem);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+    }
+
+    .reveal h2 {
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+
+    .reveal h3 {
+      font-size: 1.18rem;
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    .reveal p, .reveal li {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .reveal strong { color: var(--text); }
+    .reveal em { color: #d8f0ff; }
+
+    .reveal .progress {
+      color: var(--cyan);
+      height: 4px;
+    }
+
+    .reveal .slide-background {
+      opacity: 1;
+    }
+
+    .deck {
+      position: relative;
+      width: min(1260px, 94vw);
+      margin: 0 auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 29, 53, 0.92), rgba(11, 22, 41, 0.92));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.2rem;
+      backdrop-filter: blur(16px);
+    }
+
+    .panel.soft {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(72, 217, 255, 0.11);
+      border: 1px solid rgba(72, 217, 255, 0.24);
+      color: #bff4ff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow.orange {
+      background: rgba(255, 141, 92, 0.12);
+      border-color: rgba(255, 141, 92, 0.26);
+      color: #ffd7c7;
+    }
+
+    .eyebrow.green {
+      background: rgba(99, 222, 155, 0.10);
+      border-color: rgba(99, 222, 155, 0.24);
+      color: #d8ffe8;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .cover {
+      min-height: 72vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 490px;
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(72, 217, 255, 0.18), transparent 22%),
+        radial-gradient(circle at 80% 15%, rgba(255, 141, 92, 0.16), transparent 18%),
+        linear-gradient(160deg, rgba(13, 24, 47, 0.96), rgba(7, 16, 29, 0.98));
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.42);
+      padding: 2.2rem;
+    }
+
+    .hero-card::before,
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto;
+      border-radius: 999px;
+      filter: blur(2px);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .hero-card::before {
+      width: 260px;
+      height: 260px;
+      right: -80px;
+      top: -40px;
+      background: radial-gradient(circle, rgba(72, 217, 255, 0.22), transparent 62%);
+    }
+
+    .hero-card::after {
+      width: 220px;
+      height: 220px;
+      left: -70px;
+      bottom: -50px;
+      background: radial-gradient(circle, rgba(255, 141, 92, 0.18), transparent 62%);
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #dff1ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .title-badge .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--orange));
+      box-shadow: 0 0 18px rgba(72, 217, 255, 0.7);
+    }
+
+    .subtitle {
+      margin-top: 0.95rem;
+      max-width: 42ch;
+      color: #cfe0f4;
+      font-size: 1.08rem;
+      line-height: 1.8;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-top: 1.4rem;
+    }
+
+    .stat {
+      padding: 0.92rem 0.95rem;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .stat .num {
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .visual-stack {
+      position: relative;
+      min-height: 490px;
+      display: grid;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .floating-box {
+      background: linear-gradient(180deg, rgba(72, 217, 255, 0.11), rgba(72, 217, 255, 0.05));
+      border: 1px solid rgba(72, 217, 255, 0.20);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 1rem 1.1rem;
+    }
+
+    .diagram {
+      position: relative;
+      padding: 1rem;
+      border-radius: 24px;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      min-height: 490px;
+      overflow: hidden;
+    }
+
+    .diagram .glow {
+      position: absolute;
+      inset: auto;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(10px);
+      opacity: 0.95;
+    }
+
+    .diagram .glow.a {
+      width: 250px;
+      height: 250px;
+      left: -80px;
+      top: 20px;
+      background: radial-gradient(circle, rgba(72, 217, 255, 0.20), transparent 64%);
+    }
+
+    .diagram .glow.b {
+      width: 260px;
+      height: 260px;
+      right: -90px;
+      bottom: -40px;
+      background: radial-gradient(circle, rgba(255, 141, 92, 0.16), transparent 64%);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+
+    .chip {
+      padding: 0.42rem 0.68rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d8e7fa;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .chip.cyan {
+      background: rgba(72, 217, 255, 0.10);
+      border-color: rgba(72, 217, 255, 0.23);
+      color: #d8fbff;
+    }
+
+    .chip.orange {
+      background: rgba(255, 141, 92, 0.12);
+      border-color: rgba(255, 141, 92, 0.25);
+      color: #ffe9df;
+    }
+
+    .chip.green {
+      background: rgba(99, 222, 155, 0.10);
+      border-color: rgba(99, 222, 155, 0.22);
+      color: #e3fff0;
+    }
+
+    .feature-card {
+      position: relative;
+      padding: 1rem 1rem 1rem 1rem;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      min-height: 100%;
+    }
+
+    .feature-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, var(--cyan), var(--orange));
+    }
+
+    .feature-card .kicker {
+      color: #9deeff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+    }
+
+    .feature-card .value {
+      margin-top: 0.75rem;
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    .architecture {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .tree {
+      font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: #d9e8fb;
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 18px;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tree .muted-line { color: #8ca6c7; }
+    .tree .accent { color: #92efff; }
+    .tree .orange { color: #ffbb96; }
+    .tree .green { color: #a2f4be; }
+
+    .step-card {
+      position: relative;
+      padding: 0.95rem 0.95rem 1rem;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      min-height: 100%;
+    }
+
+    .step-card .step-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(72, 217, 255, 0.18), rgba(255, 141, 92, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-weight: 900;
+      margin-bottom: 0.8rem;
+    }
+
+    .step-card ul {
+      margin-top: 0.7rem;
+      padding-left: 1rem;
+    }
+
+    .step-card li {
+      margin: 0.35rem 0;
+      color: #d4e1f3;
+    }
+
+    .arrow-trail {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.6rem;
+      margin-top: 1rem;
+      align-items: stretch;
+    }
+
+    .arrow-trail .step-card {
+      min-height: 165px;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 1.35rem;
+      font-weight: 900;
+      align-self: center;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+    }
+
+    .accent-border {
+      border-left: 4px solid var(--cyan);
+    }
+
+    .danger-border {
+      border-left: 4px solid var(--red);
+    }
+
+    .notice {
+      border-radius: 18px;
+      padding: 0.95rem 1rem;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .diff-table th, .diff-table td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.74rem 0.6rem;
+      vertical-align: top;
+    }
+
+    .diff-table th {
+      text-align: left;
+      color: #d9e9fb;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.24rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .tag.added {
+      background: rgba(99, 222, 155, 0.12);
+      color: #d8ffe8;
+      border: 1px solid rgba(99, 222, 155, 0.24);
+    }
+
+    .tag.modified {
+      background: rgba(72, 217, 255, 0.12);
+      color: #dbfbff;
+      border: 1px solid rgba(72, 217, 255, 0.24);
+    }
+
+    .tag.removed {
+      background: rgba(255, 107, 122, 0.12);
+      color: #ffe0e4;
+      border: 1px solid rgba(255, 107, 122, 0.24);
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .project-card {
+      position: relative;
+      padding: 1rem;
+      min-height: 100%;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .project-card .idx {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      margin-bottom: 0.75rem;
+      font-weight: 900;
+      color: #04121f;
+      background: linear-gradient(135deg, var(--cyan), var(--yellow));
+    }
+
+    .project-card ul {
+      margin-top: 0.55rem;
+      padding-left: 1rem;
+    }
+
+    .project-card li {
+      margin: 0.28rem 0;
+      color: #d3e1f3;
+    }
+
+    .flow-band {
+      position: relative;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 18px;
+      background: linear-gradient(90deg, rgba(72, 217, 255, 0.09), rgba(255, 141, 92, 0.09));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .flow-band .line {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(72,217,255,0.3), rgba(255,255,255,0.12), rgba(255,141,92,0.3));
+      transform: translateY(-50%);
+    }
+
+    .flow-items {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .flow-item {
+      text-align: center;
+      padding: 0.85rem 0.7rem;
+      border-radius: 16px;
+      background: rgba(7, 15, 29, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25);
+    }
+
+    .flow-item .num {
+      font-weight: 900;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+
+    .flow-item .text {
+      margin-top: 0.4rem;
+      color: #d4e2f2;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .meter {
+      --value: 62;
+      position: relative;
+      width: min(360px, 100%);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, rgba(7, 16, 29, 0.92) 0 52%, transparent 53%),
+        conic-gradient(var(--cyan) calc(var(--value) * 1%), rgba(255,255,255,0.09) 0);
+      box-shadow: inset 0 0 0 14px rgba(255,255,255,0.02), 0 20px 70px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .meter::before {
+      content: "";
+      position: absolute;
+      inset: 15%;
+      border-radius: 50%;
+      background: rgba(5, 11, 20, 0.94);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .meter .center {
+      position: absolute;
+      inset: 25%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .meter .percent {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .meter .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 0.35rem;
+    }
+
+    .range-wrap {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem 1rem;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+
+    .range-wrap input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      color: #9eb4d2;
+      font-size: 0.72rem;
+      margin-top: 0.5rem;
+    }
+
+    .footer-note {
+      position: absolute;
+      bottom: 1.1rem;
+      right: 1.4rem;
+      color: rgba(255,255,255,0.55);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+
+    .tiny {
+      font-size: 0.76rem;
+      color: #98afcc;
+    }
+
+    .centered {
+      text-align: center;
+    }
+
+    .slide-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8rem;
+      align-items: end;
+      margin-bottom: 1rem;
+    }
+
+    .slide-title .meta {
+      color: #9cb4d4;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      text-align: right;
+    }
+
+    .callout {
+      margin-top: 0.8rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: 16px;
+      background: rgba(72, 217, 255, 0.08);
+      border: 1px solid rgba(72, 217, 255, 0.18);
+      color: #d9f7ff;
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 0.06rem 0.35rem;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 0.8em;
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section>
+        <div class="cover deck">
+          <div class="hero-card">
+            <div class="title-badge"><span class="dot"></span>規格驅動 AI 全棧開發指南</div>
+            <h1>OpenSpec SDD<br>規格驅動 AI 全棧開發指南</h1>
+            <p class="subtitle">
+              在 AI 寫任何一行代碼之前，先讓人與 AI 達成共識。
+              把需求寫成明確的 Spec，讓 AI 按「施工圖紙」寫代碼，而不是靠聊天記憶猜測意圖。
+            </p>
+            <div class="chip-row">
+              <span class="chip cyan">Spec-Driven Development</span>
+              <span class="chip orange">Brownfield-first</span>
+              <span class="chip green">Human-in-the-loop</span>
+            </div>
+            <div class="hero-stats">
+              <div class="stat">
+                <div class="num">24+</div>
+                <div class="label">支援多種 AI 編輯工具與工作流</div>
+              </div>
+              <div class="stat">
+                <div class="num">5</div>
+                <div class="label">Change 生命週期核心指令</div>
+              </div>
+              <div class="stat">
+                <div class="num">1</div>
+                <div class="label">活字典：讓規格永遠保持最新</div>
+              </div>
+            </div>
+            <div class="callout">
+              這份簡報重點不是「再多一個 AI 開發技巧」，而是把 <strong>需求、決策、驗證與歸檔</strong>
+              做成一個可重複、可審查、可接手的流程。
+            </div>
+          </div>
+
+          <div class="visual-stack">
+            <div class="diagram panel soft">
+              <div class="glow a"></div>
+              <div class="glow b"></div>
+              <div class="eyebrow">OpenSpec / SDD</div>
+              <h2 style="margin-top:0.8rem;">先規格，後實作</h2>
+              <p style="margin-top:0.65rem; max-width: 38ch;">
+                不是讓 AI 自由發揮，而是先把邊界、目標、限制與驗證方式定清楚。
+              </p>
+              <div style="margin-top:1.2rem; display:grid; gap:0.7rem;">
+                <div class="feature-card">
+                  <div class="kicker">Pain Point</div>
+                  <strong>需求散落在聊天記錄，AI 容易跑偏</strong>
+                  <div class="value">規格把共同認知固定下來，減少「我以為你是這個意思」的返工。</div>
+                </div>
+                <div class="feature-card">
+                  <div class="kicker">Positioning</div>
+                  <strong>最輕量、可直接套用在既有專案</strong>
+                  <div class="value">Brownfield-first 的價值，是先提升現有專案的可控性，再談全面重構。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="floating-box">
+              <div class="eyebrow orange">Why it matters</div>
+              <h3 style="margin-top:0.8rem;">把 AI 從「聊天助手」變成「按圖施工的工程師」</h3>
+              <div class="chip-row" style="margin-top:0.85rem;">
+                <span class="chip">明確邊界</span>
+                <span class="chip">可驗證輸出</span>
+                <span class="chip">可持續演進</span>
+              </div>
+              <div class="callout" style="margin-top:0.95rem;">
+                核心思路很簡單：<strong>先共識，再生成；先審查，再施工；先歸檔，再演進。</strong>
+              </div>
+              <p style="margin-top:0.9rem;">
+                這也是它能同時適配 Claude Code、Cursor 等多種工具的原因，因為重點在流程，不在單一模型。
+              </p>
+              <div class="notice accent-border" style="margin-top:0.95rem;">
+                <strong style="color:#fff;">適用場景</strong>
+                <div class="tiny" style="margin-top:0.35rem;">功能需求不穩定、多人協作、需要留痕、需要驗證、需要長期接手的專案。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="deck">
+          <div class="slide-title">
+            <div>
+              <div class="eyebrow">Slide 1 / 核心概念</div>
+              <h2 style="margin-top:0.75rem;">什麼是 OpenSpec SDD？</h2>
+            </div>
+            <div class="meta">
+              事實：先有規格，再寫代碼<br>
+              分析：用文件固定共同認知<br>
+              推論：AI 失控機率大幅下降
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="feature-card fragment">
+              <div class="kicker">核心理念</div>
+              <h3>把需求寫成明確的 Spec</h3>
+              <div class="value">
+                AI 不再逐句猜測意圖，而是按「施工圖紙」執行。
+                <br><br>
+                這會把原本模糊的對話，轉成可審查、可追蹤、可落地的開發輸入。
+              </div>
+            </div>
+            <div class="feature-card fragment">
+              <div class="kicker">解決痛點</div>
+              <h3>需求散落、邊界不清、模型過度發散</h3>
+              <div class="value">
+                傳統 AI 開發常見三個問題：
+                <br>1. 決策散落在聊天紀錄
+                <br>2. AI 容易跑偏到不相干功能
+                <br>3. 缺乏「不做什麼」的明確邊界
+              </div>
+            </div>
+            <div class="feature-card fragment">
+              <div class="kicker">定位特性</div>
+              <h3>最輕量、Brownfield-first</h3>
+              <div class="value">
+                它不是重型框架，而是一套能直接導入既有專案的工作法。
+                <br><br>
+                對已經在跑的產品來說，先補上規格治理，通常比重寫架構更有效。
+              </div>
+            </div>
+          </div>
+
+          <div class="chip-row" style="margin-top:1rem;">
+            <span class="chip cyan">需求共識</span>
+            <span class="chip orange">施工圖紙</span>
+            <span class="chip green">可驗證</span>
+            <span class="chip">可接手</span>
+            <span class="chip">可演進</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="deck">
+          <div class="slide-title">
+            <div>
+              <div class="eyebrow">Slide 2 / 基礎設施</div>
+              <h2 style="margin-top:0.75rem;">核心架構與初始環境搭建</h2>
+            </div>
+            <div class="meta">
+              事實：config.yaml 定義全局約束<br>
+              分析：CLAUDE.md 規範 AI 行為<br>
+              推論：把自由度收斂成可控流程
+            </div>
+          </div>
+
+          <div class="architecture">
+            <div class="panel">
+              <div class="eyebrow orange">Project Constitution</div>
+              <h3 style="margin-top:0.75rem;">config.yaml：項目憲法</h3>
+              <p style="margin-top:0.55rem;">
+                每次請求都會主動注入，定義技術棧、部署環境、全局約束與 out-of-scope。
+                它取代了傳統不穩定、容易漂移的 prompt。
+              </p>
+
+              <div class="tree" style="margin-top:0.9rem;">
+                <div><span class="accent">openspec/</span></div>
+                <div>├─ <span class="green">specs/</span> <span class="muted-line">系統當前行為的完整描述，像活字典</span></div>
+                <div>└─ <span class="orange">changes/</span> <span class="muted-line">變更提案區，每個功能獨立開發</span></div>
+              </div>
+
+              <div class="notice" style="margin-top:0.9rem;">
+                <strong style="color:#fff;">效果</strong>
+                <div class="tiny" style="margin-top:0.35rem;">把「這次怎麼做」變成制度，而不是臨時口頭約定。</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="eyebrow">AI Behavior Guide</div>
+              <h3 style="margin-top:0.75rem;">CLAUDE.md：AI 行為準則</h3>
+              <div class="split" style="margin-top:0.9rem;">
+                <div class="notice accent-border">
+                  <strong style="color:#fff;">先讀後做</strong>
+                  <div class="tiny" style="margin-top:0.35rem;">避免 AI 沒理解脈絡就直接寫。</div>
+                </div>
+                <div class="notice accent-border">
+                  <strong style="color:#fff;">分階段交互 Phase</strong>
+                  <div class="tiny" style="margin-top:0.35rem;">防止一次寫出上千行錯誤代碼。</div>
+                </div>
+              </div>
+
+              <div class="callout" style="margin-top:0.9rem;">
+                <strong>這一層的本質</strong>不是限制 AI，而是讓 AI 的輸出能夠被人類有效審查與接續。
+              </div>
+
+              <div class="chip-row" style="margin-top:0.9rem;">
+                <span class="chip">specs/ = 現況</span>
+                <span class="chip">changes/ = 提案</span>
+                <span class="chip">config.yaml = 宪法</span>
+                <span class="chip">CLAUDE.md = 行為規則</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="deck">
+          <div class="slide-title">
+            <div>
+              <div class="eyebrow">Slide 3 / Change 生命週期</div>
+              <h2 style="margin-top:0.75rem;">5 個核心指令，串起完整閉環</h2>
+            </div>
+            <div class="meta">
+              事實：每個指令對應不同決策階段<br>
+              分析：先探索，再提案，再實作，再驗證，再歸檔<br>
+              推論：變更會變成可治理資產
+            </div>
+          </div>
+
+          <div class="arrow-trail">
+            <div class="step-card fragment">
+              <div class="step-num">1</div>
+              <h3>🔍 /opsx:explore</h3>
+              <ul>
+                <li>探索需求與邊界</li>
+                <li>釐清技術方案</li>
+                <li>不產生文件</li>
+              </ul>
+            </div>
+            <div class="arrow fragment">→</div>
+            <div class="step-card fragment">
+              <div class="step-num">2</div>
+              <h3>📝 /opsx:propose</h3>
+              <ul>
+                <li>產生 proposal.md</li>
+                <li>產生 design.md</li>
+                <li>產生 tasks.md</li>
+              </ul>
+            </div>
+            <div class="arrow fragment">→</div>
+            <div class="step-card fragment">
+              <div class="step-num">3</div>
+              <h3>⚡ /opsx:apply</h3>
+              <ul>
+                <li>分階段實作</li>
+                <li>每個 Phase 停下確認</li>
+                <li>降低誤寫風險</li>
+              </ul>
+            </div>
+            <div class="arrow fragment">→</div>
+            <div class="step-card fragment">
+              <div class="step-num">4</div>
+              <h3>✅ /opsx:verify</h3>
+              <ul>
+                <li>完整性、正確性、一致性</li>
+                <li>對照設計規格驗證</li>
+                <li>找出偏差與缺口</li>
+              </ul>
+            </div>
+            <div class="arrow fragment">→</div>
+            <div class="step-card fragment">
+              <div class="step-num">5</div>
+              <h3>📦 /opsx:archive</h3>
+              <ul>
+                <li>歸檔到 specs/</li>
+                <li>主規範持續更新</li>
+                <li>讓專案行為可追溯</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout fragment" style="margin-top:1rem;">
+            這 5 個指令的重點，不是命令本身，而是把 <strong>需求討論、方案鎖定、實作、驗證、沉澱</strong> 拆成可控步驟。
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="deck">
+          <div class="slide-title">
+            <div>
+              <div class="eyebrow">Slide 4 / 防護網</div>
+              <h2 style="margin-top:0.75rem;">兩大防護網：防止 AI 失控的關鍵</h2>
+            </div>
+            <div class="meta">
+              事實：限制比放任更能保護結果<br>
+              分析：out-of-scope 與 Review 互補<br>
+              推論：越早發現問題，修正成本越低
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel danger-border">
+              <div class="eyebrow orange">Guardrail 01</div>
+              <h3 style="margin-top:0.75rem;">out-of-scope 紅線機制</h3>
+              <p style="margin-top:0.55rem;">
+                在提案時明確寫出「不做什麼」。
+                例如：不做搜尋功能、不做動畫、不加入無關模組。
+              </p>
+              <div class="callout" style="margin-top:0.9rem; background: rgba(255, 107, 122, 0.08); border-color: rgba(255, 107, 122, 0.20); color: #ffe9eb;">
+                目的不是保守，而是精準防堵 AI 的需求蔓延（scope creep）。
+              </div>
+              <div class="chip-row">
+                <span class="chip orange">明確邊界</span>
+                <span class="chip">需求鎖定</span>
+                <span class="chip">避免附加元件</span>
+              </div>
+            </div>
+
+            <div class="panel accent-border">
+              <div class="eyebrow green">Guardrail 02</div>
+              <h3 style="margin-top:0.75rem;">人類審查不可跳過</h3>
+              <p style="margin-top:0.55rem;">
+                花 5-10 分鐘審查 design.md，通常比事後修 code 便宜得多。
+                跳過 review，就像不看圖紙直接施工。
+              </p>
+              <div class="notice" style="margin-top:0.9rem;">
+                <strong style="color:#fff;">最佳時機</strong>
+                <div class="tiny" style="margin-top:0.35rem;">
+                  在規格與設計階段發現錯誤，修改成本最低；到寫完代碼才發現，代價最高。
+                </div>
+              </div>
+              <div class="chip-row">
+                <span class="chip green">低成本修正</span>
+                <span class="chip">圖紙審查</span>
+                <span class="chip cyan">早發現</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="deck">
+          <div class="slide-title">
+            <div>
+              <div class="eyebrow">Slide 5 / Delta Spec</div>
+              <h2 style="margin-top:0.75rem;">增量規格系統：只寫變化，不重寫全部</h2>
+            </div>
+            <div class="meta">
+              事實：Delta Spec 類似 Git diff<br>
+              分析：聚焦變化可以節省 token 與注意力<br>
+              推論：修改會更精準，歸檔也更乾淨
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="eyebrow cyan">Delta Spec</div>
+              <h3 style="margin-top:0.75rem;">增量規格的三個標記</h3>
+              <table class="diff-table" style="margin-top:0.9rem;">
+                <thead>
+                  <tr>
+                    <th>標記</th>
+                    <th>意義</th>
+                    <th>重點</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="tag added">ADDED</span></td>
+                    <td>新增需求</td>
+                    <td>只補新增內容，不碰原有段落</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag modified">MODIFIED</span></td>
+                    <td>修改已有需求</td>
+                    <td>必須寫出完整替換內容，不是碎片 diff</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag removed">REMOVED</span></td>
+                    <td>刪除舊需求</td>
+                    <td>明確清除過時規格，避免殘留誤導</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="callout" style="margin-top:0.95rem;">
+                本質上，它是在幫 AI 維持一個 <strong>低噪音、可追蹤、可演進</strong> 的規格上下文。
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="eyebrow orange">Why it works</div>
+              <h3 style="margin-top:0.75rem;">把主規範變成活字典</h3>
+              <div class="notice accent-border" style="margin-top:0.9rem;">
+                <strong style="color:#fff;">自動演進</strong>
+                <div class="tiny" style="margin-top:0.35rem;">
+                  歸檔後自動合併回 specs/，使主規範永遠是最新版本。
+                </div>
+              </div>
+              <div class="notice" style="margin-top:0.8rem;">
+                <strong style="color:#fff;">Token 效率</strong>
+                <div class="tiny" style="margin-top:0.35rem;">
+                  只描述變化，AI 更容易聚焦；人也更容易審查哪些地方真的改了。
+                </div>
+              </div>
+              <div class="chip-row" style="margin-top:0.95rem;">
+                <span class="chip">像 Git diff</span>
+                <span class="chip cyan">節省上下文</span>
+                <span class="chip green">防止改錯</span>
+              </div>
+              <div class="tree" style="margin-top:0.9rem;">
+                <div><span class="green">specs/</span> = 主規範，持續更新</div>
+                <div><span class="orange">changes/</span> = 增量提案，短生命週期</div>
+                <div><span class="accent">archive/</span> = 決策歸檔，保留歷史脈絡</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="deck">
+          <div class="slide-title">
+            <div>
+              <div class="eyebrow">Slide 6 / 實戰演練</div>
+              <h2 style="margin-top:0.75rem;">個人品牌站的 4 個 Change 循環</h2>
+            </div>
+            <div class="meta">
+              事實：不同變更可以採不同流程密度<br>
+              分析：從完整閉環到快速提案都能共存<br>
+              推論：SDD 的價值在可調節，而非僵化
+            </div>
+          </div>
+
+          <div class="roadmap">
+            <div class="project-card fragment">
+              <div class="idx">1</div>
+              <h3>Hero Section</h3>
+              <div class="tiny" style="margin-top:0.45rem;">完整閉環，體驗 explore 與每個 Phase 停下確認的節奏。</div>
+              <ul>
+                <li>先釐清主訴求</li>
+                <li>再分段實作</li>
+                <li>每步都留確認點</li>
+              </ul>
+            </div>
+            <div class="project-card fragment">
+              <div class="idx">2</div>
+              <h3>導航欄</h3>
+              <div class="tiny" style="margin-top:0.45rem;">需求明確時可跳過 explore，直接進提案，提升節奏。</div>
+              <ul>
+                <li>快速鎖定範圍</li>
+                <li>減少前置討論</li>
+                <li>加速落地</li>
+              </ul>
+            </div>
+            <div class="project-card fragment">
+              <div class="idx">3</div>
+              <h3>項目展示 + Delta</h3>
+              <div class="tiny" style="margin-top:0.45rem;">同時使用 ADDED 與 MODIFIED，跨模塊歸檔。</div>
+              <ul>
+                <li>新增展示區塊</li>
+                <li>修改舊按鈕行為</li>
+                <li>同步更新規格</li>
+              </ul>
+            </div>
+            <div class="project-card fragment">
+              <div class="idx">4</div>
+              <h3>About + SEO + 部署</h3>
+              <div class="tiny" style="margin-top:0.45rem;">雙提案合批後 apply / verify 連續執行，再上線部署。</div>
+              <ul>
+                <li>合批處理</li>
+                <li>驗證後部署</li>
+                <li>GitHub Pages 上線</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flow-band fragment">
+            <div class="line"></div>
+            <div class="flow-items">
+              <div class="flow-item">
+                <div class="num">Explore</div>
+                <div class="text">必要時才深挖</div>
+              </div>
+              <div class="flow-item">
+                <div class="num">Propose</div>
+                <div class="text">先鎖定方案</div>
+              </div>
+              <div class="flow-item">
+                <div class="num">Apply / Verify</div>
+                <div class="text">連續執行與驗證</div>
+              </div>
+              <div class="flow-item">
+                <div class="num">Deploy</div>
+                <div class="text">跳出框架後上線</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="deck">
+          <div class="slide-title">
+            <div>
+              <div class="eyebrow">Slide 7 / Human-in-the-loop</div>
+              <h2 style="margin-top:0.75rem;">工作流的彈性與調節</h2>
+            </div>
+            <div class="meta">
+              事實：人工介入密度可調整<br>
+              分析：提案審查不可省略，但確認頻率可壓縮<br>
+              推論：成熟之後，效率與控制可以同時提升
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="eyebrow green">Adjustment Dial</div>
+              <h3 style="margin-top:0.75rem;">從嚴格到寬鬆，介入密度可調節</h3>
+              <div class="meter" id="human-meter" style="--value: 62; margin-top:1rem;">
+                <div class="center">
+                  <div>
+                    <div class="percent" id="meter-value">62%</div>
+                    <div class="label" id="meter-label">平衡模式</div>
+                  </div>
+                </div>
+              </div>
+              <div class="range-wrap">
+                <input id="human-range" type="range" min="0" max="100" value="62">
+                <div class="range-labels">
+                  <span>最嚴格：每 Phase 確認</span>
+                  <span>最寬鬆：多提案合批 + 自動化</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="eyebrow orange">Long-term Value</div>
+              <h3 style="margin-top:0.75rem;">決策留在 archive，行為留在 specs</h3>
+              <div class="notice accent-border" style="margin-top:0.9rem;">
+                <strong style="color:#fff;">archive/ = 決策日記</strong>
+                <div class="tiny" style="margin-top:0.35rem;">保留過程與取捨，供未來的人與 AI 回看。</div>
+              </div>
+              <div class="notice" style="margin-top:0.8rem;">
+                <strong style="color:#fff;">specs/ = 活字典</strong>
+                <div class="tiny" style="margin-top:0.35rem;">維持最新系統行為，讓後續接手者不用從聊天記錄考古。</div>
+              </div>
+              <div class="callout" style="margin-top:0.9rem;">
+                <strong>長期價值</strong>不是把代碼寫完，而是把「為什麼這樣做」也留下來，讓下一個 AI 能無縫接手。
+              </div>
+              <div class="chip-row" style="margin-top:0.95rem;">
+                <span class="chip cyan">可持續接手</span>
+                <span class="chip">可審查</span>
+                <span class="chip green">可演進</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      progress: true,
+      controls: true,
+      center: false,
+      slideNumber: 'c/t',
+      transition: 'slide',
+      backgroundTransition: 'fade',
+      viewDistance: 3,
+      width: 1440,
+      height: 900
+    });
+
+    const range = document.getElementById('human-range');
+    const meter = document.getElementById('human-meter');
+    const value = document.getElementById('meter-value');
+    const label = document.getElementById('meter-label');
+
+    const updateMeter = (val) => {
+      const n = Number(val);
+      meter.style.setProperty('--value', n);
+      value.textContent = `${n}%`;
+
+      if (n < 35) {
+        label.textContent = '嚴格模式';
+      } else if (n < 70) {
+        label.textContent = '平衡模式';
+      } else {
+        label.textContent = '高彈性模式';
+      }
+    };
+
+    range.addEventListener('input', (e) => updateMeter(e.target.value));
+    updateMeter(range.value);
+  </script>
+</body>
+</html>
